@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Çıxarış | Farm App</title>
+    <link rel="stylesheet" href="anaseyfe.css">
+    <link rel="stylesheet" href="cixaris.css">
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Mövcud dizayna əlavələr */
+        .history-section {
+            margin-top: 30px;
+            padding-bottom: 20px;
+        }
+        .history-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1b4332;
+            margin-bottom: 15px;
+            padding-left: 5px;
+            border-left: 4px solid #ffca28;
+        }
+        .history-item {
+            background: white;
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            border: 1px solid #eee;
+        }
+        .history-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .history-amount { font-weight: 700; color: #2d6a4f; font-size: 16px; }
+        .status-wait { background: #fff3cd; color: #856404; padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; }
+        .history-details { font-size: 13px; color: #666; line-height: 1.6; }
+        .history-time { font-size: 11px; color: #999; margin-top: 5px; }
+    </style>
+</head>
+<body>
+
+    <header class="user-header">
+        <div class="user-info">
+            <a href="anaseyfe.html" style="text-decoration: none; font-size: 20px; margin-right: 10px;">⬅️</a>
+            <span id="userName">Yüklənir...</span>
+        </div>
+        <div class="balance-small">
+            Balans: <span id="currentBalance">0.00</span> AZN
+        </div>
+    </header>
+
+    <main class="withdraw-container">
+        <section class="withdraw-card">
+            <h3>Vəsaitin Çıxarılması</h3>
+            <p class="min-limit">Minimum çıxarış: <strong>20.00 AZN</strong></p>
+            
+            <form id="withdrawForm">
+                <div class="input-group">
+                    <label>Çıxarış Üsulu</label>
+                    <select id="method" required>
+                        <option value="" disabled selected>Üsul seçin (20+ seçim)</option>
+                        <optgroup label="Bank Kartları">
+                            <option value="ABB">ABB (Azərbaycan Beynəlxalq Bankı)</option>
+                            <option value="Kapital Bank">Kapital Bank (Birbank)</option>
+                            <option value="Paşa Bank">Paşa Bank</option>
+                            <option value="Unibank">Unibank (Leobank)</option>
+                        </optgroup>
+                        <optgroup label="Elektron Pulqabılar">
+                            <option value="m10">m10 (MilliÖn)</option>
+                            <option value="eManat">eManat +</option>
+                            <option value="Portmanat">Portmanat</option>
+                        </optgroup>
+                        <optgroup label="Kripto">
+                            <option value="USDT">USDT (TRC20)</option>
+                            <option value="Binance Pay">Binance Pay</option>
+                        </optgroup>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label>Kart nömrəsi və ya Hesab ID</label>
+                    <input type="text" id="accountNumber" placeholder="Məs: 4127 **** **** ****" required>
+                </div>
+
+                <div class="input-group">
+                    <label>Məbləğ (AZN)</label>
+                    <input type="number" id="amount" min="20" step="0.01" placeholder="Minimum: 20" required>
+                </div>
+
+                <button type="submit" class="withdraw-btn">Təsdiqlə və Göndər</button>
+            </form>
+        </section>
+
+        <section class="history-section">
+            <h4 class="history-title">Sorğunuz Gözləmədədir</h4>
+            <div id="withdrawHistoryContainer">
+                </div>
+        </section>
+
+        <div class="info-box">
+            <p>⚠️ Çıxarış sorğuları 24 saat ərzində emal olunur.</p>
+        </div>
+    </main>
+
+    <nav class="bottom-nav">
+        <a href="anaseyfe.html" class="nav-item"><i>🏠</i><span>Ana Səhifə</span></a>
+        <a href="tapsiriqlar.html" class="nav-item"><i>📋</i><span>Tapşırıqlar</span></a>
+        <a href="cixaris.html" class="nav-item active"><i>💸</i><span>Çıxarış</span></a>
+        <a href="depozit.html" class="nav-item"><i>💳</i><span>Depozit</span></a>
+        <a href="bonus.html" class="nav-item"><i>🎁</i><span>Bonus</span></a>
+    </nav>
+
+    <script>
+        window.onload = function() {
+            renderPage();
+        };
+
+        function renderPage() {
+            const savedData = localStorage.getItem('user_data');
+            if (savedData) {
+                const userData = JSON.parse(savedData);
+                document.getElementById('userName').innerText = userData.fullname;
+                document.getElementById('currentBalance').innerText = userData.balance.toFixed(2);
+                
+                // Tarixçəni yüklə
+                loadWithdrawalHistory(userData.withdrawals || []);
+            }
+        }
+
+        function loadWithdrawalHistory(withdrawals) {
+            const container = document.getElementById('withdrawHistoryContainer');
+            if (withdrawals.length === 0) {
+                container.innerHTML = "<p style='font-size:13px; color:#999; text-align:center;'>Hələ ki, çıxarış sorğunuz yoxdur.</p>";
+                return;
+            }
+
+            // Ən sonuncu sorğunu yuxarıda göstər
+            container.innerHTML = withdrawals.slice().reverse().map(item => `
+                <div class="history-item">
+                    <div class="history-top">
+                        <span class="history-amount">${item.amount.toFixed(2)} AZN</span>
+                        <span class="status-wait">${item.status}</span>
+                    </div>
+                    <div class="history-details">
+                        <div>Üsul: <b>${item.method}</b></div>
+                        <div>Hesab: ${item.account}</div>
+                    </div>
+                    <div class="history-time">Tarix: ${item.date}</div>
+                </div>
+            `).join('');
+        }
+
+        document.getElementById('withdrawForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const amount = parseFloat(document.getElementById('amount').value);
+            const method = document.getElementById('method').value;
+            const account = document.getElementById('accountNumber').value;
+            
+            let userData = JSON.parse(localStorage.getItem('user_data'));
+            let allUsers = JSON.parse(localStorage.getItem('all_users')) || [];
+
+            if (amount < 20) {
+                alert("Minimum çıxarış 20 AZN-dir!");
+                return;
+            }
+
+            if (amount > userData.balance) {
+                alert("Balansınızda kifayət qədər vəsait yoxdur!");
+                return;
+            }
+
+            // Balansdan silmə və sorğu əlavə etmə məntiqi
+            userData.balance -= amount;
+            
+            const now = new Date();
+            const timeString = now.toLocaleDateString() + " " + now.toLocaleTimeString().slice(0, 5);
+
+            const newWithdrawal = {
+                amount: amount,
+                method: method,
+                account: account,
+                status: "Gözləmədə",
+                date: timeString
+            };
+
+            if (!userData.withdrawals) userData.withdrawals = [];
+            userData.withdrawals.push(newWithdrawal);
+
+            // LocalStorage Yenilə
+            localStorage.setItem('user_data', JSON.stringify(userData));
+            
+            // Bütün istifadəçilər siyahısında da yenilə (Admin üçün)
+            let userIdx = allUsers.findIndex(u => u.email === userData.email);
+            if(userIdx !== -1) {
+                allUsers[userIdx] = userData;
+                localStorage.setItem('all_users', JSON.stringify(allUsers));
+            }
+
+            alert("Çıxarış sorğunuz göndərildi! " + amount + " AZN balansınızdan çıxıldı.");
+            this.reset();
+            renderPage();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Tapşırıqlar | Farm App</title>
+    <link rel="stylesheet" href="anaseyfe.css">
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .task-container { padding: 20px; }
+        .task-header { margin-bottom: 25px; text-align: center; }
+        .task-header h2 { color: var(--dark); font-size: 24px; }
+        .task-header p { color: #666; font-size: 14px; margin-top: 5px; }
+
+        .task-category { margin-bottom: 30px; }
+        .category-title { font-size: 16px; font-weight: 700; color: var(--primary); margin-bottom: 15px; display: block; border-left: 4px solid var(--primary); padding-left: 10px; }
+
+        .task-list { display: flex; flex-direction: column; gap: 12px; }
+        
+        .task-item {
+            background: white;
+            padding: 15px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            border: 1px solid #f0f0f0;
+            transition: 0.3s;
+        }
+        .task-item:active { transform: scale(0.98); }
+
+        .task-left { display: flex; align-items: center; gap: 15px; }
+        .task-icon { font-size: 24px; width: 45px; height: 45px; background: #f0fdf4; display: flex; align-items: center; justify-content: center; border-radius: 12px; }
+        
+        .task-info h4 { font-size: 15px; color: var(--dark); margin-bottom: 3px; }
+        .task-info span { font-size: 13px; color: #2d6a4f; font-weight: 700; }
+
+        .go-btn {
+            background: #f0f0f0;
+            color: var(--dark);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            min-width: 80px;
+        }
+        .go-btn.completed { background: #d8f3dc !important; color: #2d6a4f !important; cursor: default; opacity: 1 !important; }
+    </style>
+</head>
+<body>
+
+    <header class="user-header">
+        <div class="user-info">
+            <a href="anaseyfe.html" style="text-decoration: none;">⬅️</a>
+            <span id="userName">Yüklənir...</span>
+        </div>
+        <div class="balance-small">Balans: <span id="currentBalance">0.00</span> AZN</div>
+    </header>
+
+    <main class="task-container">
+        <div class="task-header">
+            <h2>Tapşırıq Mərkəzi</h2>
+            <p>Sadə tapşırıqları yerinə yetir, balansını artır!</p>
+        </div>
+
+        <div class="task-category">
+            <span class="category-title">Sosial Media</span>
+            <div class="task-list">
+                
+                <div class="task-item">
+                    <div class="task-left">
+                        <div class="task-icon">✈️</div>
+                        <div class="task-info">
+                            <h4>Telegram Sponsor Kanalına Abunə Ol</h4>
+                            <span>+0.10 AZN</span>
+                        </div>
+                    </div>
+                    <button id="task1" class="go-btn" onclick="startSocialTask(this, 0.10, 'https://t.me/papovst', 'task1')">Başla</button>
+                </div>
+
+                <div class="task-item">
+                    <div class="task-left">
+                        <div class="task-icon">✈️</div>
+                        <div class="task-info">
+                            <h4>Bas Sponsor Rubliks</h4>
+                            <span>+0.10 AZN</span>
+                        </div>
+                    </div>
+                    <button id="task2" class="go-btn" onclick="startSocialTask(this, 0.10, 'https://t.me/rubliks_website', 'task2')">Başla</button>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="task-category">
+            <span class="category-title">Gündəlik</span>
+            <div class="task-list">
+                
+                <div class="task-item">
+                    <div class="task-left">
+                        <div class="task-icon">🤖</div>
+                        <div class="task-info">
+                            <h4>Əlavə qazanc üçün Tikla</h4>
+                            <span>Limitsiz giriş</span>
+                        </div>
+                    </div>
+                    <button class="go-btn" onclick="window.open('https://t.me/reklampay_bot', '_blank')">Tikla</button>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <nav class="bottom-nav">
+        <a href="anaseyfe.html" class="nav-item"><i>🏠</i><span>Ana Səhifə</span></a>
+        <a href="tapsiriqlar.html" class="nav-item active"><i>📋</i><span>Tapşırıqlar</span></a>
+        <a href="cixaris.html" class="nav-item"><i>💸</i><span>Çıxarış</span></a>
+        <a href="depozit.html" class="nav-item"><i>💳</i><span>Depozit</span></a>
+        <a href="bonus.html" class="nav-item"><i>🎁</i><span>Bonus</span></a>
+    </nav>
+
+    <script>
+        window.onload = function() {
+            const savedData = JSON.parse(localStorage.getItem('user_data'));
+            if (savedData) {
+                document.getElementById('userName').innerText = savedData.fullname;
+                document.getElementById('currentBalance').innerText = savedData.balance.toFixed(2);
+                
+                // Tamamlanmış tapşırıqları yoxla
+                if (!savedData.completedTasks) savedData.completedTasks = [];
+                savedData.completedTasks.forEach(taskId => {
+                    const btn = document.getElementById(taskId);
+                    if (btn) {
+                        btn.innerText = "Tamamlandı";
+                        btn.classList.add('completed');
+                        btn.disabled = true;
+                    }
+                });
+            }
+        };
+
+        function startSocialTask(btn, reward, url, taskId) {
+            if(btn.classList.contains('completed')) return;
+
+            // Linki yeni tabda aç
+            window.open(url, '_blank');
+
+            // Geri sayım simulyasiyası
+            let timeLeft = 2;
+            btn.disabled = true;
+            btn.style.opacity = "0.6";
+            
+            let countdown = setInterval(() => {
+                btn.innerText = timeLeft + "s...";
+                timeLeft--;
+
+                if (timeLeft < 0) {
+                    clearInterval(countdown);
+                    completeTask(btn, reward, taskId);
+                }
+            }, 1000);
+        }
+
+        function completeTask(btn, reward, taskId) {
+            let savedData = JSON.parse(localStorage.getItem('user_data'));
+            let allUsers = JSON.parse(localStorage.getItem('all_users')) || [];
+
+            // Balansı artır
+            savedData.balance += reward;
+            
+            // Tapşırığı tamamlanmışlar siyahısına əlavə et
+            if (!savedData.completedTasks) savedData.completedTasks = [];
+            savedData.completedTasks.push(taskId);
+            
+            // All users siyahısında da tapıb yenilə (Həm balans, həm tamamlanmış tapşırıq)
+            let userIndex = allUsers.findIndex(u => u.email === savedData.email);
+            if(userIndex !== -1) {
+                allUsers[userIndex].balance = savedData.balance;
+                allUsers[userIndex].completedTasks = savedData.completedTasks;
+            }
+
+            // Yaddaşa yaz
+            localStorage.setItem('user_data', JSON.stringify(savedData));
+            localStorage.setItem('all_users', JSON.stringify(allUsers));
+
+            // UI Yenilə
+            document.getElementById('currentBalance').innerText = savedData.balance.toFixed(2);
+            btn.innerText = "Tamamlandı";
+            btn.classList.add('completed');
+            btn.style.opacity = "1";
+            
+            alert("Tapşırıq tamamlandı! +" + reward + " AZN balansınıza əlavə edildi.");
+        }
+    </script>
+</body>
+</html>

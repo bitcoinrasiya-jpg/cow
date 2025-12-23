@@ -1,0 +1,89 @@
+/* anaseyfe.css-in davamı olaraq işləyir */
+
+.withdraw-container {
+    padding: 20px;
+}
+
+.withdraw-card {
+    background: white;
+    padding: 25px;
+    border-radius: 25px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+}
+
+.withdraw-card h3 {
+    color: var(--dark);
+    margin-bottom: 5px;
+    font-size: 20px;
+}
+
+.min-limit {
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 25px;
+}
+
+.input-group {
+    margin-bottom: 20px;
+    text-align: left;
+}
+
+.input-group label {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--dark);
+    margin-bottom: 8px;
+}
+
+.input-group select, .input-group input {
+    width: 100%;
+    padding: 14px;
+    border: 1.5px solid #eef2f0;
+    border-radius: 12px;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 15px;
+    outline: none;
+    background: #fdfdfd;
+}
+
+.input-group select:focus, .input-group input:focus {
+    border-color: var(--primary);
+}
+
+.withdraw-btn {
+    width: 100%;
+    padding: 16px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 15px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: 0.3s;
+}
+
+.withdraw-btn:active {
+    transform: scale(0.98);
+}
+
+.info-box {
+    margin-top: 20px;
+    background: #fff8e1;
+    padding: 15px;
+    border-radius: 12px;
+    color: #856404;
+    font-size: 12px;
+    text-align: center;
+}
+
+.balance-small {
+    font-size: 12px;
+    font-weight: 700;
+    background: #f0fdf4;
+    padding: 5px 10px;
+    border-radius: 8px;
+    color: var(--primary);
+}

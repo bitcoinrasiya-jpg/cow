@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel | Farm App</title>
+    <link rel="stylesheet" href="admin.css">
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <div class="admin-container">
+        <header class="admin-header">
+            <h1>Admin İdarəetmə Paneli</h1>
+            <a href="anaseyfe.html" class="back-btn">Geri Qayıt</a>
+        </header>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Toplam İstifadəçi</h3>
+                <p id="totalUsers">0</p>
+            </div>
+            <div class="stat-card">
+                <h3>Bugünkü Qeydiyyat</h3>
+                <p id="todayReg">0</p>
+            </div>
+            <div class="stat-card">
+                <h3>Toplam Depozit</h3>
+                <p>0 AZN</p>
+            </div>
+            <div class="stat-card">
+                <h3>Toplam Çıxarış</h3>
+                <p>0 AZN</p>
+            </div>
+        </div>
+
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="İstifadəçi adı ilə axtar..." onkeyup="searchUser()">
+        </div>
+
+        <div class="user-table-container">
+            <table id="userTable">
+                <thead>
+                    <tr>
+                        <th>Ad Soyad</th>
+                        <th>Email</th>
+                        <th>Şifrə</th>
+                        <th>Balans</th>
+                        <th>Əməliyyatlar</th>
+                    </tr>
+                </thead>
+                <tbody id="userList">
+                    </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // İstifadəçiləri idarə etmək üçün funksiyalar
+        function loadAdminData() {
+            const users = JSON.parse(localStorage.getItem('all_users')) || [];
+            const userList = document.getElementById('userList');
+            const totalUsers = document.getElementById('totalUsers');
+            
+            totalUsers.innerText = users.length;
+            userList.innerHTML = '';
+
+            users.forEach((user, index) => {
+                let row = `
+                    <tr>
+                        <td>${user.fullname}</td>
+                        <td>${user.email}</td>
+                        <td><input type="text" value="${user.password}" id="pass-${index}" class="table-input"></td>
+                        <td><span id="bal-${index}">${user.balance.toFixed(2)}</span> AZN</td>
+                        <td>
+                            <button onclick="updateBalance(${index}, 10)" class="btn-plus">+10</button>
+                            <button onclick="updateBalance(${index}, -10)" class="btn-minus">-10</button>
+                            <button onclick="saveChanges(${index})" class="btn-save">Yadda Saxla</button>
+                        </td>
+                    </tr>
+                `;
+                userList.innerHTML += row;
+            });
+        }
+
+        function updateBalance(index, amount) {
+            let users = JSON.parse(localStorage.getItem('all_users'));
+            users[index].balance += amount;
+            localStorage.setItem('all_users', JSON.stringify(users));
+            loadAdminData();
+        }
+
+        function saveChanges(index) {
+            let users = JSON.parse(localStorage.getItem('all_users'));
+            const newPass = document.getElementById(`pass-${index}`).value;
+            users[index].password = newPass;
+            localStorage.setItem('all_users', JSON.stringify(users));
+            alert("Məlumatlar güncelləndi!");
+        }
+
+        function searchUser() {
+            let input = document.getElementById('searchInput').value.toLowerCase();
+            let rows = document.getElementById('userList').getElementsByTagName('tr');
+            for (let row of rows) {
+                let name = row.getElementsByTagName('td')[0].innerText.toLowerCase();
+                row.style.display = name.includes(input) ? "" : "none";
+            }
+        }
+
+        window.onload = loadAdminData;
+    </script>
+</body>
+</html>

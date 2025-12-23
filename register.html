@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Qeydiyyat | Farm App</title>
+    <link rel="stylesheet" href="giris.css">
+</head>
+<body>
+    <div class="main-container">
+        <div class="auth-card">
+            <div class="cow-header">
+                <img src="https://cdn-icons-png.flaticon.com/512/2395/2395796.png" alt="Farm">
+            </div>
+            <h2>Yeni Hesab</h2>
+            <form id="registerForm">
+                <input type="text" id="fullname" class="tg-input" placeholder="Ad Soyad" required>
+                <input type="email" id="email" class="tg-input" placeholder="Email" required>
+                <input type="password" id="password" class="tg-input" placeholder="Şifrə" required>
+                <button type="submit" class="primary-btn">Qeydiyyatı Tamamla</button>
+            </form>
+            <div class="auth-footer">
+                Artıq üzvüsən? <a href="login.html">Giriş et</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            e.preventDefault(); 
+
+            const fullname = document.getElementById('fullname').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const regTime = new Date().toLocaleString(); 
+            const regDateOnly = new Date().toLocaleDateString(); // Admin statistikası üçün
+
+            // 1. Yeni istifadəçi obyekti
+            const userData = {
+                "fullname": fullname,
+                "email": email,
+                "password": password,
+                "registration_date": regTime,
+                "regDateOnly": regDateOnly,
+                "balance": 0.00,
+                "status": "active"
+            };
+
+            // --- ADMIN PANELI ÜÇÜN ƏLAVƏ ---
+            // Yaddaşdakı bütün istifadəçiləri götürürük, yoxdursa boş siyahı yaradırıq
+            let allUsers = JSON.parse(localStorage.getItem('all_users')) || [];
+            
+            // Yeni istifadəçini siyahıya əlavə edirik
+            allUsers.push(userData);
+            
+            // Siyahını yenidən yaddaşa veririk
+            localStorage.setItem('all_users', JSON.stringify(allUsers));
+            // -------------------------------
+
+            // Cari giriş edən şəxs üçün məlumatı saxlayırıq (anaseyfe üçün)
+            localStorage.setItem('user_data', JSON.stringify(userData));
+
+            console.log("İstifadəçi bazaya əlavə edildi:", userData);
+            alert("Qeydiyyat uğurludur!");
+            
+            window.location.href = "anaseyfe.html";
+        });
+    </script>
+</body>
+</html>

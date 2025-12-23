@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Bonus | Farm App</title>
+    <link rel="stylesheet" href="anaseyfe.css">
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .bonus-container { padding: 20px; text-align: center; }
+        .bonus-box {
+            background: white;
+            padding: 40px 20px;
+            border-radius: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            margin-top: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        .gift-icon { font-size: 70px; margin-bottom: 20px; display: block; }
+        .bonus-title { color: var(--dark); font-size: 22px; margin-bottom: 10px; }
+        .bonus-desc { color: #666; font-size: 14px; margin-bottom: 30px; }
+        
+        .claim-btn {
+            background: linear-gradient(135deg, #2d6a4f, #1b4332);
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(45, 106, 79, 0.3);
+            transition: 0.3s;
+            width: 100%;
+        }
+        .claim-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+        .timer {
+            margin-top: 20px;
+            font-size: 14px;
+            color: #e63946;
+            font-weight: 700;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="user-header">
+        <div class="user-info">
+            <a href="anaseyfe.html" style="text-decoration: none;">⬅️</a>
+            <span id="userName">İstifadəçi Adı</span>
+        </div>
+        <div class="balance-small">Balans: <span id="currentBalance">0.00</span> AZN</div>
+    </header>
+
+    <main class="bonus-container">
+        <div class="bonus-box">
+            <span class="gift-icon">🎁</span>
+            <h2 class="bonus-title">Gündəlik Hədiyyə</h2>
+            <p class="bonus-desc">Hər gün daxil ol və 0.10 - 0.50 AZN arası təsadüfi bonus qazan!</p>
+            
+            <button id="bonusBtn" class="claim-btn" onclick="getBonus()">Bonusu Götür</button>
+            <p id="timerMsg" class="timer">Növbəti bonus üçün gözləyin: <span id="countdown">00:00:00</span></p>
+        </div>
+
+        <div class="info-box" style="margin-top: 30px; background: #f0fdf4; border-radius: 15px; padding: 15px; font-size: 13px; color: #2d6a4f;">
+            💡 Bonuslar birbaşa balansınıza əlavə olunur və heyvan almaq üçün istifadə edilə bilər.
+        </div>
+    </main>
+
+    <nav class="bottom-nav">
+        <a href="anaseyfe.html" class="nav-item"><i>🏠</i><span>Ana Səhifə</span></a>
+        <a href="tapsiriqlar.html" class="nav-item"><i>📋</i><span>Tapşırıqlar</span></a>
+        <a href="cixaris.html" class="nav-item"><i>💸</i><span>Çıxarış</span></a>
+        <a href="depozit.html" class="nav-item"><i>💳</i><span>Depozit</span></a>
+        <a href="bonus.html" class="nav-item active"><i>🎁</i><span>Bonus</span></a>
+    </nav>
+
+    <script>
+        const COOLDOWN_MS = 24 * 60 * 60 * 1000;
+
+        window.onload = function() {
+            updateUI();
+            checkBonus();
+            // Səhifə açılanda birbaşa taymeri başlatmağa çalış
+            setInterval(checkBonus, 1000);
+        };
+
+        function updateUI() {
+            const data = JSON.parse(localStorage.getItem('user_data'));
+            if (data) {
+                document.getElementById('userName').innerText = data.fullname;
+                document.getElementById('currentBalance').innerText = data.balance.toFixed(2);
+            }
+        }
+
+        function checkBonus() {
+            const data = JSON.parse(localStorage.getItem('user_data'));
+            const btn = document.getElementById('bonusBtn');
+            const timerMsg = document.getElementById('timerMsg');
+            const countdown = document.getElementById('countdown');
+
+            if (!data || !data.last_bonus_time) {
+                btn.disabled = false;
+                btn.innerText = "Bonusu Götür";
+                timerMsg.style.display = "none";
+                return;
+            }
+
+            const now = new Date().getTime();
+            const targetTime = data.last_bonus_time + COOLDOWN_MS;
+            const remaining = targetTime - now;
+
+            if (remaining <= 0) {
+                btn.disabled = false;
+                btn.innerText = "Bonusu Götür";
+                timerMsg.style.display = "none";
+            } else {
+                btn.disabled = true;
+                btn.innerText = "Artıq götürülüb";
+                timerMsg.style.display = "block";
+                
+                // Vaxtı formatla
+                const h = Math.floor(remaining / 3600000);
+                const m = Math.floor((remaining % 3600000) / 60000);
+                const s = Math.floor((remaining % 60000) / 1000);
+                
+                countdown.innerText = 
+                    (h < 10 ? "0"+h : h) + ":" + 
+                    (m < 10 ? "0"+m : m) + ":" + 
+                    (s < 10 ? "0"+s : s);
+            }
+        }
+
+        function getBonus() {
+            let data = JSON.parse(localStorage.getItem('user_data'));
+            let allUsers = JSON.parse(localStorage.getItem('all_users')) || [];
+            
+            // Gizli limit 0.10 - 0.15
+            const bonusAmount = parseFloat((Math.random() * (0.15 - 0.10) + 0.10).toFixed(2));
+
+            data.balance += bonusAmount;
+            data.last_bonus_time = new Date().getTime();
+
+            // All users update
+            let idx = allUsers.findIndex(u => u.email === data.email);
+            if(idx !== -1) {
+                allUsers[idx].balance = data.balance;
+                allUsers[idx].last_bonus_time = data.last_bonus_time;
+            }
+
+            localStorage.setItem('user_data', JSON.stringify(data));
+            localStorage.setItem('all_users', JSON.stringify(allUsers));
+
+            alert("Təbriklər! Siz " + bonusAmount + " AZN bonus qazandınız! 🎉");
+            updateUI();
+            checkBonus();
+        }
+    </script>
+</body>
+</html>

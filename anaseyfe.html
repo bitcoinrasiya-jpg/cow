@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ana Səhifə | Farm App</title>
+    <link rel="stylesheet" href="anaseyfe.css">
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .profit-card {
+            background: linear-gradient(135deg, #1b4332, #2d6a4f);
+            color: white;
+            padding: 20px;
+            border-radius: 20px;
+            margin: 15px 0;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(45, 106, 79, 0.2);
+        }
+        .profit-amount { font-size: 28px; font-weight: 700; margin: 10px 0; font-family: monospace; }
+        .collect-btn {
+            background: #ffca28;
+            color: #2d6a4f;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .collect-btn:active { transform: scale(0.95); }
+    </style>
+</head>
+<body>
+
+    <header class="user-header">
+        <div class="user-info">
+            <img src="https://cdn-icons-png.flaticon.com/512/2395/2395796.png" alt="Cow Icon" class="mini-icon">
+            <span id="userName">Yüklənir...</span>
+        </div>
+        <a href="index.html" class="logout-btn" onclick="logout()">
+            <span>Çıxış</span>
+            <i class="exit-icon">🚪</i>
+        </a>
+    </header>
+
+    <main class="dashboard">
+        <section class="balance-card">
+            <p>Ümumi Balans</p>
+            <h2 id="userBalance">0.00 AZN</h2>
+            <div class="balance-stats">
+                <span>Gündəlik Ümumi Gəlir: <span id="dailyIncome">0.00</span> AZN</span>
+            </div>
+        </section>
+
+        <section class="profit-card">
+            <p>Yığılan Süd Mənfəəti</p>
+            <div class="profit-amount"><span id="accumulatedProfit">0.0000</span> AZN</div>
+            <button class="collect-btn" onclick="collectProfit()">Südü Sat (Topla)</button>
+        </section>
+
+        <div class="tab-container">
+            <button class="tab-btn" onclick="openTab('myFarm')">Mənim Farm</button>
+            <button class="tab-btn active" onclick="openTab('market')">İnək Marketi</button>
+        </div>
+
+        <section id="myFarm" class="tab-content" style="display:none;">
+            <h3 class="market-title">Mənim Heyvanlarım</h3>
+            <div class="cow-grid" id="myCowsContainer"></div>
+        </section>
+
+        <section id="market" class="tab-content">
+            <h3 class="market-title">İnək Marketi</h3>
+            <div class="cow-grid">
+                <div class="cow-card">
+                    <img src="standart.png" alt="Standart Cow">
+                    <h4>Standart İnək</h4>
+                    <div class="cow-info">
+                        <p>Gündəlik: <span>0.066 AZN</span></p>
+                        <p>Aylıq: <span>2.00 AZN</span></p>
+                    </div>
+                    <button class="status-btn" style="background: #ccc; color:rgb(102, 100, 100);">Mövcuddur</button>
+                </div>
+
+                <div class="cow-card">
+                    <img src="bronz.png" alt="Bronz Cow">
+                    <h4>Bronz İnək</h4>
+                    <div class="cow-info">
+                        <p>Gündəlik: <span>0.50 AZN</span></p>
+                        <p>Aylıq: <span>15.00 AZN</span></p>
+                    </div>
+                    <button id="buy-bronz" class="buy-btn" onclick="buyCow('bronz', 10, 0.50, 'Bronz İnək', 'bronz.png')">10 AZN - Al</button>
+                </div>
+
+                <div class="cow-card">
+                    <img src="gumus.png" alt="Gümüş Cow">
+                    <h4>Gümüş İnək</h4>
+                    <div class="cow-info">
+                        <p>Gündəlik: <span>1.80 AZN</span></p>
+                        <p>Aylıq: <span>54.00 AZN</span></p>
+                    </div>
+                    <button id="buy-gumus" class="buy-btn" onclick="buyCow('gumus', 30, 1.80, 'Gümüş İnək', 'gumus.png')">30 AZN - Al</button>
+                </div>
+
+                <div class="cow-card">
+                    <img src="gold.png" alt="Gold Cow">
+                    <h4>Gold İnək</h4>
+                    <div class="cow-info">
+                        <p>Gündəlik: <span>7.50 AZN</span></p>
+                        <p>Aylıq: <span>225.00 AZN</span></p>
+                    </div>
+                    <button id="buy-gold" class="buy-btn gold-btn" onclick="buyCow('gold', 100, 7.50, 'Gold İnək', 'gold.png')">100 AZN - Al</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <nav class="bottom-nav">
+        <a href="anaseyfe.html" class="nav-item active"><i>🏠</i><span>Ana Səhifə</span></a>
+        <a href="tapsiriqlar.html" class="nav-item"><i>📋</i><span>Tapşırıqlar</span></a>
+        <a href="cixaris.html" class="nav-item"><i>💸</i><span>Çıxarış</span></a>
+        <a href="depozit.html" class="nav-item"><i>💳</i><span>Depozit</span></a>
+        <a href="bonus.html" class="nav-item"><i>🎁</i><span>Bonus</span></a>
+    </nav>
+
+    <script>
+        let profitInterval;
+
+        window.onload = function() {
+            const savedData = localStorage.getItem('user_data');
+            if (savedData) {
+                let userData = JSON.parse(savedData);
+                
+                // 1. Yeni istifadəçiyə Hədiyyə Standart İnək
+                if (!userData.ownedCows) {
+                    userData.ownedCows = [{ id: 'standart', name: 'Standart İnək', img: 'standart.png', income: 0.0666 }];
+                }
+                if (userData.accumulatedProfit === undefined) userData.accumulatedProfit = 0;
+                
+                // 2. Offline Qazanc Hesablanması (Hesabdan çıxsan belə işləyir)
+                const now = Date.now();
+                if (userData.lastUpdate) {
+                    const totalDaily = userData.ownedCows.reduce((sum, cow) => sum + cow.income, 0);
+                    const secondsPassed = (now - userData.lastUpdate) / 1000;
+                    const earnedWhileOffline = (totalDaily / 86400) * secondsPassed;
+                    userData.accumulatedProfit += earnedWhileOffline;
+                }
+                userData.lastUpdate = now;
+                
+                localStorage.setItem('user_data', JSON.stringify(userData));
+                updateUI();
+                startMining();
+            } else {
+                window.location.href = "login.html";
+            }
+        };
+
+        function startMining() {
+            // Saniyəlik vizual artım
+            profitInterval = setInterval(() => {
+                let userData = JSON.parse(localStorage.getItem('user_data'));
+                const totalDaily = userData.ownedCows.reduce((sum, cow) => sum + cow.income, 0);
+                
+                const perSecond = (totalDaily / 86400); 
+                userData.accumulatedProfit += perSecond;
+                userData.lastUpdate = Date.now();
+                
+                localStorage.setItem('user_data', JSON.stringify(userData));
+                document.getElementById('accumulatedProfit').innerText = userData.accumulatedProfit.toFixed(4);
+            }, 1000);
+        }
+
+        function collectProfit() {
+            let userData = JSON.parse(localStorage.getItem('user_data'));
+            let allUsers = JSON.parse(localStorage.getItem('all_users')) || [];
+
+            if (userData.accumulatedProfit > 0.0001) {
+                userData.balance += userData.accumulatedProfit;
+                userData.accumulatedProfit = 0;
+                userData.lastUpdate = Date.now();
+
+                localStorage.setItem('user_data', JSON.stringify(userData));
+                
+                // Ümumi siyahıda (Admin üçün) güncəllə
+                let idx = allUsers.findIndex(u => u.email === userData.email);
+                if(idx !== -1) {
+                    allUsers[idx] = userData;
+                    localStorage.setItem('all_users', JSON.stringify(allUsers));
+                }
+
+                alert("Mənfəət toplandı!");
+                updateUI();
+            } else {
+                alert("Toplamaq üçün mənfəət yığılmalıdır.");
+            }
+        }
+
+        function updateUI() {
+            const userData = JSON.parse(localStorage.getItem('user_data'));
+            document.getElementById('userName').innerText = userData.fullname;
+            document.getElementById('userBalance').innerText = userData.balance.toFixed(2) + " AZN";
+            document.getElementById('accumulatedProfit').innerText = userData.accumulatedProfit.toFixed(4);
+
+            const myCowsContainer = document.getElementById('myCowsContainer');
+            myCowsContainer.innerHTML = '';
+            let totalDaily = 0;
+
+            userData.ownedCows.forEach(cow => {
+                totalDaily += cow.income;
+                myCowsContainer.innerHTML += `
+                    <div class="cow-card owned">
+                        <img src="${cow.img}" alt="${cow.name}">
+                        <h4>${cow.name}</h4>
+                        <button class="status-btn">Aktiv</button>
+                    </div>`;
+                
+                // Marketdə düyməni deaktiv et
+                const btn = document.getElementById('buy-' + cow.id);
+                if (btn) {
+                    btn.innerText = "Mövcuddur";
+                    btn.disabled = true;
+                    btn.style.background = "#ccc";
+                }
+            });
+
+            document.getElementById('dailyIncome').innerText = totalDaily.toFixed(2);
+        }
+
+        function buyCow(id, price, dailyIncome, name, img) {
+            let userData = JSON.parse(localStorage.getItem('user_data'));
+            let allUsers = JSON.parse(localStorage.getItem('all_users')) || [];
+
+            if (userData.balance >= price) {
+                userData.balance -= price;
+                userData.ownedCows.push({ id: id, name: name, img: img, income: dailyIncome });
+                userData.lastUpdate = Date.now();
+                
+                localStorage.setItem('user_data', JSON.stringify(userData));
+                
+                let idx = allUsers.findIndex(u => u.email === userData.email);
+                if(idx !== -1) {
+                    allUsers[idx] = userData;
+                    localStorage.setItem('all_users', JSON.stringify(allUsers));
+                }
+
+                alert(name + " uğurla alındı!");
+                updateUI();
+            } else {
+                alert("Balansınız kifayət deyil!");
+            }
+        }
+
+        function openTab(tabName) {
+            const contents = document.getElementsByClassName("tab-content");
+            const btns = document.getElementsByClassName("tab-btn");
+            for (let i = 0; i < contents.length; i++) contents[i].style.display = "none";
+            for (let i = 0; i < btns.length; i++) btns[i].classList.remove("active");
+            document.getElementById(tabName).style.display = "block";
+            event.currentTarget.classList.add("active");
+        }
+
+        function logout() { window.location.href = "index.html"; }
+    </script>
+</body>
+</html>

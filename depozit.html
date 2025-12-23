@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Depozit | Farm App</title>
+    <link rel="stylesheet" href="anaseyfe.css">
+    <link rel="stylesheet" href="cixaris.css">
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .payment-details {
+            background: #f8fcf9;
+            border: 2px dashed var(--primary);
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .copy-box {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: white;
+            padding: 10px;
+            border-radius: 10px;
+            margin-top: 10px;
+            font-weight: 700;
+            color: var(--dark);
+            border: 1px solid #ddd;
+        }
+        .upload-area {
+            border: 2px solid #eee;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: 0.3s;
+        }
+        .upload-area:hover { border-color: var(--primary); background: #f0fdf4; }
+        .upload-area i { font-size: 30px; display: block; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+    <header class="user-header">
+        <div class="user-info">
+            <a href="anaseyfe.html" style="text-decoration: none;">⬅️</a>
+            <span id="userName">İstifadəçi Adı</span>
+        </div>
+        <div class="balance-small">Balans: <span id="currentBalance">0.00</span> AZN</div>
+    </header>
+
+    <main class="withdraw-container">
+        <section class="withdraw-card">
+            <h3>Balans Artırımı</h3>
+            <p class="min-limit">Minimum: <strong>5.00 AZN</strong></p>
+
+            <div class="payment-details">
+                <p style="font-size: 13px; color: #555;">Aşağıdakı m10 nömrəsinə ödəniş edin:</p>
+                <div class="copy-box">
+                    <span id="walletNum">050 123 45 67</span>
+                    <button onclick="copyNum()" style="background: var(--primary); color: white; border: none; padding: 5px 10px; border-radius: 5px; font-size: 11px;">Kopyala</button>
+                </div>
+            </div>
+
+            <form id="depositForm">
+                <div class="input-group">
+                    <label>Məbləğ (AZN)</label>
+                    <input type="number" id="depAmount" min="5" placeholder="Məs: 20" required>
+                </div>
+
+                <label style="display: block; font-size: 14px; font-weight: 700; margin-bottom: 8px;">Ödəniş Çekini Yüklə</label>
+                <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+                    <i>📸</i>
+                    <p id="fileName">Şəkli seçin və ya bura sürükləyin</p>
+                    <input type="file" id="fileInput" hidden accept="image/*" onchange="updateFileName()">
+                </div>
+
+                <button type="submit" class="withdraw-btn">Sorğunu Göndər</button>
+            </form>
+        </section>
+    </main>
+
+    <nav class="bottom-nav">
+        <a href="anaseyfe.html" class="nav-item"><i>🏠</i><span>Ana Səhifə</span></a>
+        <a href="tapsiriqlar.html" class="nav-item active"><i>📋</i><span>Tapşırıqlar</span></a>
+        <a href="cixaris.html" class="nav-item"><i>💸</i><span>Çıxarış</span></a>
+        <a href="depozit.html" class="nav-item active"><i>💳</i><span>Depozit</span></a>
+        <a href="bonus.html" class="nav-item active"><i>🎁</i><span>Bonus</span></a>
+    </nav>
+
+    <script>
+        window.onload = function() {
+            const savedData = JSON.parse(localStorage.getItem('user_data'));
+            if (savedData) {
+                document.getElementById('userName').innerText = savedData.fullname;
+                document.getElementById('currentBalance').innerText = savedData.balance.toFixed(2);
+            }
+        };
+
+        function copyNum() {
+            const num = document.getElementById('walletNum').innerText;
+            navigator.clipboard.writeText(num);
+            alert("Nömrə kopyalandı!");
+        }
+
+        function updateFileName() {
+            const input = document.getElementById('fileInput');
+            document.getElementById('fileName').innerText = input.files[0].name;
+        }
+
+        document.getElementById('depositForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const amount = document.getElementById('depAmount').value;
+            alert("Sorğunuz qəbul edildi! " + amount + " AZN yoxlanıldıqdan sonra balansa əlavə olunacaq.");
+            window.location.href = "anaseyfe.html";
+        });
+    </script>
+</body>
+</html>
